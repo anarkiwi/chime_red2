@@ -1,5 +1,8 @@
 name: test
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
 jobs:
   test-matrix:
     runs-on: ubuntu-latest
@@ -56,3 +59,12 @@ jobs:
           name: cxx-cost-report
           path: .work/cxx-cost.json
           if-no-files-found: warn
+  ci:
+    if: always()
+    needs: [test-matrix, host-unit-tests, cxx-cost]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
